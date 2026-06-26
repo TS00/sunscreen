@@ -1,0 +1,20 @@
+{
+  "description": "Key milestones in sunscreen development and adoption",
+  "events": [
+    {"year": 1928, "event": "First synthetic chemical UV filter (benzyl salicylate/cinnamate emulsion) appears in the US"},
+    {"year": 1935, "event": "L'Oreal develops 'sun oil'; launched 1935 as Ambre Solaire on the French Riviera (tanning-oriented)"},
+    {"year": 1944, "event": "Benjamin Green creates 'Red Vet Pet'; later refined into Coppertone (first US commercial sun line)"},
+    {"year": 1946, "event": "Franz Greiter introduces Gletscher Creme (Glacier Cream), SPF ~2, under Piz Buin"},
+    {"year": 1962, "event": "Greiter formulates the Sun Protection Factor (SPF) concept"},
+    {"year": 1972, "event": "FDA begins evaluating OTC sunscreen drugs under the OTC Drug Review"},
+    {"year": 1974, "event": "SPF term popularised; market begins shifting from 'tanning' to 'sun protection'"},
+    {"year": 1977, "event": "First water-resistant formulas"},
+    {"year": 1978, "event": "FDA begins formally regulating sunscreens; SPF labeling adopted"},
+    {"year": 1980, "event": "SPF 15 introduced (up from common SPF 2-4)"},
+    {"year": 1990, "event": "Most sunscreens now SPF 15-30 with added UVA protection; mass daily-use era begins"},
+    {"year": 1997, "event": "FDA permits avobenzone (broad UVA filter) in US products"},
+    {"year": 2007, "event": "FDA establishes UVA testing/labeling rules"},
+    {"year": 2011, "event": "FDA finalises 'broad spectrum' labeling rules; Australian RCT (Green et al.) reports regular sunscreen use halved melanoma incidence over follow-up"},
+    {"year": 2020, "event": "Sunscreen normalised as daily skincare essential; global suncare market ~$8-12bn"}
+  ]
+}

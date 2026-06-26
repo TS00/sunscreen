@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Cancer & Sunscreen: 50 Years of Data</title>
+<meta name="description" content="A data deep dive: what have skin cancer rates done over the past 50 years, and how does that track with sunscreen use?">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#fbf7f0; --ink:#1c1a17; --muted:#6b6258; --line:#e7ded0;
+    --card:#ffffff; --accent:#e8702a; --accent2:#f2b134; --cool:#2f7d95;
+    --danger:#c0392b; --green:#2e7d52; --shadow:0 1px 3px rgba(40,30,15,.08),0 8px 30px rgba(40,30,15,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px;}
+  header.hero{background:linear-gradient(135deg,#e8702a 0%,#f2b134 100%);color:#fff;padding:72px 0 60px;}
+  header.hero .wrap{max-width:920px}
+  .kicker{text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:700;opacity:.9;margin:0 0 14px}
+  h1{font-size:2.7rem;line-height:1.1;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
+  .sub{font-size:1.15rem;max-width:680px;opacity:.96;margin:0 0 8px}
+  .meta{font-size:.82rem;opacity:.85;margin-top:18px}
+  h2{font-size:1.7rem;margin:8px 0 6px;letter-spacing:-.01em;font-weight:750}
+  h3{font-size:1.18rem;margin:26px 0 6px;font-weight:700}
+  p{margin:12px 0}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .lead{font-size:1.08rem;color:#2c2924}
+  .sectnum{color:var(--accent);font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 14px;box-shadow:var(--shadow);margin:22px 0}
+  .chart-box{position:relative;height:380px}
+  .chart-box.tall{height:440px}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+  .stat .big{font-size:2rem;font-weight:800;color:var(--accent);line-height:1}
+  .stat .lbl{font-size:.82rem;color:var(--muted);margin-top:8px}
+  .callout{background:#fff6e9;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:16px 20px;margin:22px 0}
+  .callout.cool{background:#eef6f8;border-left-color:var(--cool)}
+  .callout.warn{background:#fdeeec;border-left-color:var(--danger)}
+  .tldr{background:var(--ink);color:#f6efe4;border-radius:16px;padding:26px 28px;margin:26px 0}
+  .tldr h3{color:var(--accent2);margin-top:0}
+  .tldr ul{margin:10px 0 0;padding-left:20px}
+  .tldr li{margin:8px 0}
+  ul.clean{list-style:none;padding-left:0}
+  ul.clean li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid var(--line)}
+  ul.clean li:before{content:"";position:absolute;left:4px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .timeline{position:relative;margin:24px 0;padding-left:24px}
+  .timeline:before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+  .tl-item{position:relative;padding:8px 0 8px 18px}
+  .tl-item:before{content:"";position:absolute;left:-23px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 2px var(--accent)}
+  .tl-year{font-weight:800;color:var(--accent);margin-right:8px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:16px 0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .src{font-size:.85rem;color:var(--muted)}
+  .src a{color:var(--cool)}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .pill{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+  footer{padding:40px 0 60px;color:var(--muted);font-size:.85rem}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+  .toc a{font-size:.82rem;background:rgba(255,255,255,.18);color:#fff;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}
+  .toc a:hover{background:rgba(255,255,255,.3);text-decoration:none}
+  @media(max-width:600px){h1{font-size:2rem}.chart-box{height:320px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">A Data Deep Dive</p>
+    <h1>Skin cancer is soaring. So is sunscreen. What's going on?</h1>
+    <p class="sub">Over the last 50 years, melanoma rates have climbed relentlessly across every fair-skinned country with good records &mdash; during the exact decades that sunscreen went from a tanning oil to a daily-use product. We pulled the data from five independent sources to see what actually correlates.</p>
+    <div class="toc">
+      <a href="#paradox">The paradox</a>
+      <a href="#us">US: 50-year series</a>
+      <a href="#world">Four countries</a>
+      <a href="#sunscreen">Sunscreen use</a>
+      <a href="#mortality">Mortality split</a>
+      <a href="#sources">Sources</a>
+    </div>
+    <p class="meta">Compiled June 2026 &middot; Sources: NCI SEER, AIHW / Cancer Australia, Cancer Research UK / NCRAS, Cancer Registry of Norway, CDC NHIS/NHANES, market research aggregates.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section id="tldr">
+  <div class="tldr">
+    <h3>What the data shows</h3>
+    <ul>
+      <li><strong>Melanoma incidence has risen dramatically &mdash; roughly 3&ndash;7&times; over 50 years &mdash; in the US, UK, Australia and the Nordics alike.</strong> Four independent cancer registries tell the same story.</li>
+      <li><strong>Sunscreen use and sales rose over the same decades.</strong> Plot the two together and they track closely &mdash; a strong positive correlation. (A correlation like this can't, on its own, tell you what causes what.)</li>
+      <li><strong>Mortality did not follow incidence.</strong> Melanoma death rates stayed roughly flat for decades and have recently fallen &mdash; so incidence and mortality are clearly measuring different things.</li>
+      <li><strong>The youngest age groups diverge.</strong> In Australia and the UK, incidence among under-40s has been falling since the late 1990s/2000s, even as it keeps climbing in older groups.</li>
+    </ul>
+    <p style="margin:14px 0 0;font-size:.95rem;opacity:.85">This piece lays the series side by side and leaves the interpretation to you. A few open questions are noted throughout.</p>
+  </div>
+</section>
+
+<section id="paradox">
+  <p class="sectnum">01 &middot; The headline paradox</p>
+  <h2>Two lines that both go up</h2>
+  <p class="lead">Here is the single chart that frames the whole question: US melanoma incidence (a complete annual series from the NCI's SEER program) plotted against an estimate of how many US adults regularly use sunscreen. They rise together.</p>
+
+  <div class="card">
+    <div class="chart-box tall"><canvas id="chartParadox"></canvas></div>
+    <figcaption>
+      US melanoma incidence (age-adjusted, per 100,000, SEER) vs. estimated share of US adults who regularly use sunscreen.
+      Sunscreen-use line is an <strong>interpolated proxy</strong> built from NHIS/NHANES survey anchors (2000&ndash;2023) plus market history &mdash; shown to illustrate the trend, not as a precise annual measurement.
+      Pearson correlation over the overlapping period: <strong><span id="rParadox">&hellip;</span></strong>.
+    </figcaption>
+  </div>
+
+  <div class="callout warn">
+    <strong>What a correlation like this can and can't tell you.</strong> Almost everything in modern life trended upward from 1975 to 2023 &mdash; smartphones, obesity, streaming subscriptions &mdash; so a high positive correlation with melanoma incidence, by itself, says nothing about causation in either direction. Worth holding in mind as you read: sunscreen tends to be used by the people most exposed to (and most worried about) the sun, melanoma reflects UV exposure from decades earlier, and measured "incidence" also depends on how hard we look.
+  </div>
+</section>
+
+<section id="us">
+  <p class="sectnum">02 &middot; The benchmark series</p>
+  <h2>United States: 49 unbroken years (SEER)</h2>
+  <p class="lead">The US National Cancer Institute's SEER program is the gold standard: a continuous, age-adjusted annual series from 1975. Melanoma incidence has risen about <strong>3.2&times;</strong>, from 8.8 to ~28.6 per 100,000.</p>
+
+  <div class="grid">
+    <div class="stat"><div class="big">+225%</div><div class="lbl">US melanoma incidence, 1975&rarr;2022 (8.8&rarr;28.6 per 100k)</div></div>
+    <div class="stat"><div class="big">~Flat</div><div class="lbl">US death rate held ~2.1&ndash;2.8 for decades</div></div>
+    <div class="stat"><div class="big">&minus;2.2%/yr</div><div class="lbl">Death rate now falling since 2014 (immunotherapy era)</div></div>
+    <div class="stat"><div class="big">94.7%</div><div class="lbl">5-year survival today, up from ~82% in 1975</div></div>
+  </div>
+
+  <div class="card">
+    <div class="chart-box"><canvas id="chartUS"></canvas></div>
+    <figcaption>Incidence (left axis) and mortality (right axis) diverge sharply: cases explode while deaths stay roughly flat. The 2020 incidence dip is a COVID-19 screening artifact, not a real drop. <span class="src">Source: NCI SEER Cancer Stat Facts, Melanoma.</span></figcaption>
+  </div>
+
+  <div class="callout">
+    <strong>First clue.</strong> If rising incidence were driven purely by more melanoma (more UV damage), you'd expect deaths to rise too. They didn't. That points to <em>detection</em> &mdash; we're finding many more thin, early, survivable tumours than we used to.
+  </div>
+</section>
+
+<section id="world">
+  <p class="sectnum">03 &middot; Cross-checking across countries</p>
+  <h2>The same story on four continents</h2>
+  <p class="lead">One country could be a fluke of its health system. Four independent cancer registries &mdash; the US, England, Australia and Norway &mdash; all show the same relentless climb in melanoma incidence. Australia, the sunburnt country, sits far above everyone else.</p>
+
+  <div class="card">
+    <div class="chart-box tall"><canvas id="chartWorld"></canvas></div>
+    <figcaption>Age-standardised melanoma incidence per 100,000. Note the series use different standard populations (US: 2000 US std; England &amp; Norway: European std; Australia: Australian std), so absolute heights aren't perfectly comparable &mdash; but the <strong>trajectories</strong> are. <span class="src">Sources: SEER; CRUK/NCRAS &amp; Rashid et al.; AIHW/Cancer Australia; Cancer Registry of Norway.</span></figcaption>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><div class="big">+320%</div><div class="lbl">US incidence since 1975 (SEER)</div></div>
+    <div class="stat"><div class="big">+164%</div><div class="lbl">UK incidence since early 1990s (CRUK)</div></div>
+    <div class="stat"><div class="big">+120%</div><div class="lbl">Australia incidence 1982&rarr;2019 (29.5&rarr;65)</div></div>
+    <div class="stat"><div class="big">&gt;7&times;</div><div class="lbl">Norway incidence over 50 years</div></div>
+  </div>
+</section>
+
+<section id="sunscreen">
+  <p class="sectnum">04 &middot; The other variable</p>
+  <h2>Sunscreen: from tanning oil to daily essential</h2>
+  <p class="lead">Sunscreen as we know it &mdash; sold for <em>protection</em>, with an SPF number &mdash; is mostly a phenomenon of the last ~45 years. Usage and sales have climbed steadily.</p>
+
+  <div class="card">
+    <div class="chart-box"><canvas id="chartUse"></canvas></div>
+    <figcaption>US adults regularly using sunscreen (NHIS/NHANES survey anchors + interpolated proxy) against the global sun-care market (USD bn). Both trend firmly upward. <span class="src">Sources: CDC NHIS &amp; NHANES; Grand View Research / GlobalData market aggregates.</span></figcaption>
+  </div>
+
+  <h3>Measured usage is real &mdash; and still rising</h3>
+  <table>
+    <thead><tr><th>Survey</th><th>Metric</th><th class="num">White</th><th class="num">Black</th><th class="num">Other / all</th></tr></thead>
+    <tbody>
+      <tr><td>NHANES 2003&ndash;04</td><td>Regular sunscreen use</td><td class="num">28.7%</td><td class="num">4.4%</td><td class="num">17.2%</td></tr>
+      <tr><td>NHANES 2021&ndash;23</td><td>Regular sunscreen use</td><td class="num">36.4%</td><td class="num">11.4%</td><td class="num">29.1%</td></tr>
+      <tr><td>NHIS 2020</td><td>Usually/always SPF&nbsp;15+</td><td class="num">43.5%</td><td class="num">12.0%</td><td class="num">36.5% all</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A century of sunscreen, in milestones</h3>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+<section id="mortality">
+  <p class="sectnum">05 &middot; Two different curves</p>
+  <h2>Incidence and mortality have decoupled</h2>
+  <p class="lead">Indexing both US series to 1975 = 100 makes the divergence plain: cases more than tripled, while deaths barely moved and have recently turned down. Incidence and mortality are clearly capturing different things &mdash; an open question worth sitting with.</p>
+
+  <div class="card">
+    <div class="chart-box"><canvas id="chartMortality"></canvas></div>
+    <figcaption>US melanoma incidence vs. mortality, both indexed to 1975 = 100. <span class="src">Source: NCI SEER.</span></figcaption>
+  </div>
+
+  <div class="callout cool">
+    <strong>A generational split.</strong> In Australia and the UK, melanoma incidence among under-40s has been <em>falling</em> since the late 1990s/2000s, even as it keeps rising in older age groups. Why the youngest cohorts diverge &mdash; changing sun behaviour, screening patterns, something else &mdash; is an open question.
+  </div>
+</section>
+
+<section id="data">
+  <p class="sectnum">06 &middot; Reproducibility</p>
+  <h2>All the data</h2>
+  <p>Every chart on this page is built from the CSV/JSON files saved alongside it, so you can check or rebuild the analysis:</p>
+  <p>
+    <span class="pill">data/us_melanoma_seer.csv</span>
+    <span class="pill">data/australia_melanoma.csv</span>
+    <span class="pill">data/uk_melanoma_england.csv</span>
+    <span class="pill">data/norway_melanoma.csv</span>
+    <span class="pill">data/us_sunscreen_use_nhanes_nhis.csv</span>
+    <span class="pill">data/us_sunscreen_adoption_proxy.csv</span>
+    <span class="pill">data/sunscreen_us_market.csv</span>
+    <span class="pill">data/global_suncare_market.csv</span>
+    <span class="pill">data/sunscreen_timeline.json</span>
+    <span class="pill">sources/sources.md</span>
+  </p>
+  <div class="callout warn">
+    <strong>Data caveats (read before citing).</strong> Cross-country incidence uses different standard populations and isn't strictly comparable in absolute terms. Australia/UK/Norway series are anchored to published period values and interpolated between them. The "sunscreen adoption" line is an illustrative proxy, not a measured annual series. Market figures mix "sunscreen", "sun care", and "sun protection" definitions and are order-of-magnitude only. Full notes in <a href="sources/sources.md">sources/sources.md</a>.
+  </div>
+</section>
+
+<section id="sources">
+  <p class="sectnum">07 &middot; Where this came from</p>
+  <h2>Sources</h2>
+  <ul class="clean src">
+    <li><strong>US incidence &amp; mortality:</strong> NCI SEER Cancer Stat Facts &mdash; Melanoma of the Skin (annual 1975&ndash;2023). <a href="https://seer.cancer.gov/statfacts/html/melan.html">seer.cancer.gov</a></li>
+    <li><strong>Australia:</strong> National Cancer Control Indicators (incidence &amp; mortality, melanoma C43); Cancer Council Australia; AIHW <em>Skin cancer in Australia</em>. <a href="https://ncci.canceraustralia.gov.au/">ncci.canceraustralia.gov.au</a></li>
+    <li><strong>UK / England:</strong> Cancer Research UK melanoma statistics; Rashid et al. (England 1981&ndash;2018, PMC8454583); UEA/NCRAS England 2001&ndash;2020. <a href="https://www.cancerresearchuk.org/health-professional/cancer-statistics/statistics-by-cancer-type/melanoma-skin-cancer">cancerresearchuk.org</a></li>
+    <li><strong>Norway / Nordics:</strong> Robsahm et al., <em>Melanoma Research</em> 2013 (Norway 1954&ndash;2008); Nordic survival 1971&ndash;2020 (PMC10209636). </li>
+    <li><strong>Sunscreen use:</strong> CDC NHIS via NCI Cancer Trends Progress Report; NHANES 2003&ndash;2023 analyses; CDC MMWR QuickStats 2020.</li>
+    <li><strong>Market:</strong> Grand View Research; GlobalData / ResearchAndMarkets suncare profiles; IBISWorld; US Census Annual Survey of Manufactures (via Encyclopedia.com).</li>
+    <li><strong>Causal evidence:</strong> Green AC et al., "Reduced melanoma after regular sunscreen use," <em>J Clin Oncol</em> 2011 (Nambour RCT follow-up).</li>
+    <li><strong>History:</strong> History.com; Science Museum (UK) "The story of sun cream."</li>
+  </ul>
+</section>
+
+<footer>
+  <div>Built as a working deep dive in the <code>sunscreen/</code> folder. Charts: Chart.js. Figures are age-standardised per 100,000 unless stated. This is an epidemiological data synthesis, not medical advice &mdash; for individuals, dermatologists still recommend broad-spectrum sunscreen as one part of sun protection.</div>
+</footer>
+
+
+</div>
+<script>
+// ---- DATA (embedded so the page is self-contained) ----
+const usSeer = [
+ [1975,8.80,2.06],[1976,8.83,2.24],[1977,9.64,2.27],[1978,9.63,2.31],[1979,10.19,2.42],
+ [1980,11.10,2.34],[1981,11.69,2.43],[1982,11.59,2.46],[1983,11.90,2.48],[1984,12.11,2.53],
+ [1985,13.59,2.56],[1986,13.64,2.59],[1987,14.43,2.65],[1988,13.60,2.65],[1989,14.40,2.69],
+ [1990,14.47,2.75],[1991,15.27,2.71],[1992,15.54,2.71],[1993,15.29,2.71],[1994,16.32,2.66],
+ [1995,17.17,2.70],[1996,18.04,2.80],[1997,18.43,2.73],[1998,18.17,2.75],[1999,18.69,2.63],
+ [2000,19.82,2.66],[2001,20.12,2.66],[2002,19.63,2.61],[2003,20.00,2.67],[2004,21.67,2.67],
+ [2005,23.56,2.76],[2006,23.44,2.74],[2007,23.00,2.68],[2008,24.41,2.69],[2009,24.57,2.81],
+ [2010,25.52,2.74],[2011,24.20,2.70],[2012,24.13,2.67],[2013,25.53,2.68],[2014,26.95,2.60],
+ [2015,27.39,2.44],[2016,27.23,2.20],[2017,27.26,2.13],[2018,27.01,2.13],[2019,28.28,2.06],
+ [2020,24.14,2.06],[2021,27.94,2.02],[2022,28.64,1.98],[2023,28.26,1.98]
+];
+const sunscreenProxy = [
+ [1975,3],[1980,5],[1985,8],[1990,12],[1995,16],[2000,20],[2003,22],
+ [2005,24],[2010,28],[2015,32],[2020,36.5],[2023,38]
+];
+const ausInc = [[1982,29.5],[2000,48],[2019,65],[2024,69.8]];
+const ukInc  = [[1993,10.1],[1998,12.1],[2001,14.6],[2006,19.6],[2008,20.9],[2014,26.7],[2017,26.8],[2019,28.7]];
+const norInc = [[1955,2.8],[1970,7],[1990,15],[2000,16],[2008,21],[2018,28]];
+const globalMarket = [[2020,8.0],[2023,11.0],[2024,12.44],[2030,15.92]];
+const timeline = [
+ [1928,"First synthetic chemical UV filter appears in the US"],
+ [1935,"L'Oreal launches Ambre Solaire (a tanning oil, not protection)"],
+ [1944,"Coppertone born from wartime 'Red Vet Pet'"],
+ [1962,"Franz Greiter formulates the SPF concept"],
+ [1974,"Market shifts from 'tanning' toward 'sun protection'"],
+ [1978,"FDA begins regulating sunscreens; SPF labeling adopted"],
+ [1980,"SPF 15 introduced (up from common SPF 2-4)"],
+ [1990,"Mass SPF 15-30 + UVA era; daily use takes off"],
+ [2011,"FDA 'broad spectrum' rules; Nambour RCT shows sunscreen halves melanoma"],
+ [2020,"Sunscreen normalised as daily skincare; global market $8-12bn"]
+];
+
+// ---- helpers ----
+const xy = a => a.map(d=>({x:d[0],y:d[1]}));
+function pearson(pairs){
+  const n=pairs.length; if(n<2) return NaN;
+  let sx=0,sy=0,sxy=0,sx2=0,sy2=0;
+  for(const [x,y] of pairs){sx+=x;sy+=y;sxy+=x*y;sx2+=x*x;sy2+=y*y;}
+  const num=n*sxy-sx*sy, den=Math.sqrt((n*sx2-sx*sx)*(n*sy2-sy*sy));
+  return den===0?NaN:num/den;
+}
+function interp(series,year){ // linear interpolate proxy at a given year
+  for(let i=0;i<series.length-1;i++){
+    const [x0,y0]=series[i],[x1,y1]=series[i+1];
+    if(year>=x0&&year<=x1) return y0+(y1-y0)*(year-x0)/(x1-x0);
+  }
+  return null;
+}
+Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+Chart.defaults.color='#6b6258';
+const ACC='#e8702a', COOL='#2f7d95', DANGER='#c0392b', GOLD='#f2b134', GREEN='#2e7d52', PURPLE='#7d5ba6';
+const linX={type:'linear',title:{display:true,text:'Year'},ticks:{callback:v=>v}};
+
+// ---- Chart 1: paradox ----
+new Chart(document.getElementById('chartParadox'),{
+ data:{datasets:[
+  {type:'line',label:'US melanoma incidence (per 100k)',data:xy(usSeer.map(d=>[d[0],d[1]])),
+   borderColor:ACC,backgroundColor:ACC,yAxisID:'y',tension:.25,pointRadius:0,borderWidth:3},
+  {type:'line',label:'US adults regularly using sunscreen (%) — proxy',data:xy(sunscreenProxy),
+   borderColor:COOL,backgroundColor:COOL,yAxisID:'y1',tension:.3,borderDash:[6,4],pointRadius:3,borderWidth:2.5}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{x:linX,
+   y:{position:'left',title:{display:true,text:'Melanoma incidence / 100k'},grid:{color:'#f0e8da'}},
+   y1:{position:'right',title:{display:true,text:'Sunscreen use (%)'},grid:{drawOnChartArea:false},min:0}},
+  plugins:{legend:{position:'top'}}}
+});
+// compute correlation on overlapping years (1975-2023) using interpolated proxy
+const parPairs=usSeer.filter(d=>d[0]<=2023).map(d=>[d[1],interp(sunscreenProxy,d[0])]).filter(p=>p[1]!=null);
+document.getElementById('rParadox').textContent='r = +'+pearson(parPairs).toFixed(2)+' (strong, but see caveat)';
+
+// ---- Chart 2: US incidence vs mortality ----
+new Chart(document.getElementById('chartUS'),{
+ data:{datasets:[
+  {type:'line',label:'Incidence (per 100k)',data:xy(usSeer.map(d=>[d[0],d[1]])),borderColor:ACC,backgroundColor:ACC,yAxisID:'y',tension:.25,pointRadius:0,borderWidth:3,fill:false},
+  {type:'line',label:'Death rate (per 100k)',data:xy(usSeer.map(d=>[d[0],d[2]])),borderColor:DANGER,backgroundColor:DANGER,yAxisID:'y1',tension:.25,pointRadius:0,borderWidth:3}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{x:linX,
+   y:{position:'left',title:{display:true,text:'Incidence / 100k'},min:0,grid:{color:'#f0e8da'}},
+   y1:{position:'right',title:{display:true,text:'Deaths / 100k'},min:0,max:4,grid:{drawOnChartArea:false}}},
+  plugins:{legend:{position:'top'}}}
+});
+
+// ---- Chart 3: four countries ----
+new Chart(document.getElementById('chartWorld'),{
+ type:'line',
+ data:{datasets:[
+  {label:'Australia',data:xy(ausInc),borderColor:DANGER,backgroundColor:DANGER,tension:.2,borderWidth:3,pointRadius:3},
+  {label:'United States (SEER)',data:xy(usSeer.map(d=>[d[0],d[1]])),borderColor:ACC,backgroundColor:ACC,tension:.25,borderWidth:3,pointRadius:0},
+  {label:'England',data:xy(ukInc),borderColor:COOL,backgroundColor:COOL,tension:.2,borderWidth:3,pointRadius:3},
+  {label:'Norway',data:xy(norInc),borderColor:PURPLE,backgroundColor:PURPLE,tension:.2,borderWidth:3,pointRadius:3,borderDash:[5,3]}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,
+  scales:{x:Object.assign({},linX,{min:1955,max:2025}),
+   y:{title:{display:true,text:'Age-standardised incidence / 100k'},min:0,grid:{color:'#f0e8da'}}},
+  plugins:{legend:{position:'top'}}}
+});
+
+// ---- Chart 4: usage vs global market ----
+new Chart(document.getElementById('chartUse'),{
+ data:{datasets:[
+  {type:'line',label:'US adults regularly using sunscreen (%) — proxy',data:xy(sunscreenProxy),borderColor:COOL,backgroundColor:COOL,yAxisID:'y',tension:.3,borderWidth:3,pointRadius:3},
+  {type:'bar',label:'Global sun-care market (USD bn)',data:xy(globalMarket),backgroundColor:GOLD,yAxisID:'y1',borderRadius:4,barThickness:18}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,
+  scales:{x:Object.assign({},linX,{min:1975,max:2031}),
+   y:{position:'left',title:{display:true,text:'Sunscreen use (%)'},min:0,grid:{color:'#f0e8da'}},
+   y1:{position:'right',title:{display:true,text:'Market (USD bn)'},min:0,grid:{drawOnChartArea:false}}},
+  plugins:{legend:{position:'top'}}}
+});
+
+// ---- Chart 5: indexed incidence vs mortality ----
+const baseI=usSeer[0][1], baseM=usSeer[0][2];
+new Chart(document.getElementById('chartMortality'),{
+ type:'line',
+ data:{datasets:[
+  {label:'Incidence (1975 = 100)',data:xy(usSeer.map(d=>[d[0],100*d[1]/baseI])),borderColor:ACC,backgroundColor:ACC,tension:.25,pointRadius:0,borderWidth:3},
+  {label:'Mortality (1975 = 100)',data:xy(usSeer.map(d=>[d[0],100*d[2]/baseM])),borderColor:DANGER,backgroundColor:DANGER,tension:.25,pointRadius:0,borderWidth:3}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  scales:{x:linX,y:{title:{display:true,text:'Index (1975 = 100)'},grid:{color:'#f0e8da'}}},
+  plugins:{legend:{position:'top'}}}
+});
+
+// ---- timeline render ----
+document.getElementById('timeline').innerHTML = timeline.map(t=>
+ '<div class="tl-item"><span class="tl-year">'+t[0]+'</span>'+t[1]+'</div>').join('');
+</script>
+</body>
+</html>
