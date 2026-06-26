@@ -32,9 +32,9 @@ The aim here is to **present interesting data from multiple independent sources 
 
 ## The data, in one paragraph
 
-Across the **US, England, Australia and Norway** — four independent cancer registries — age-standardised melanoma **incidence has risen dramatically over the last half-century** (roughly 3× in the US, +164% in the UK since the early 1990s, +120% in Australia since 1982, and more than 7× in Norway). Over the same decades, **sunscreen went from a niche tanning aid to a daily-use product**, and both measured usage and market size climbed steadily. Yet **melanoma mortality has not followed incidence** — it stayed roughly flat for decades and has recently fallen. The report lays these series side by side and lets the reader sit with the questions that raises.
+Across the **US, England, Australia and Norway** — four independent cancer registries — age-standardised melanoma **incidence has risen dramatically over the last half-century** (roughly 3× in the US, +164% in the UK since the early 1990s, +120% in Australia since 1982, and more than 7× in Norway). Over the same decades, **sunscreen went from a niche tanning aid to a daily-use product**, and both measured usage and market size climbed steadily. Yet **melanoma mortality has not followed incidence** — it stayed roughly flat for decades and has recently fallen. The report places these series side by side.
 
-## Open questions the data raises (deliberately left open)
+## Questions the data raises
 
 - How much of the incidence rise is *more disease* versus *more diagnosis* (screening, biopsy thresholds, thin/in-situ lesions)?
 - Why has mortality stayed flat while incidence tripled?
